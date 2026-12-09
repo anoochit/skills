@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<title>Book cover</title>
+<style>
+  :root {
+    /* Design system — default theme: "ink" (deep indigo + gold accent) */
+    --font: "Google Sans", "Product Sans", "Noto Sans Thai", "Noto Sans",
+            "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --emoji-font: "Twemoji Mozilla", sans-serif;
+    --bg-a: #0F172A;
+    --bg-b: #312E81;
+    --on-bg: #F8FAFC;
+    --on-bg-muted: rgba(248, 250, 252, 0.80);
+    --accent: #FBBF24;
+    --frame: rgba(248, 250, 252, 0.32);
+    --dot: rgba(255, 255, 255, 0.055);
+    --glow: rgba(251, 191, 36, 0.14);
+    --title-shadow: 0 6px 26px rgba(0, 0, 0, 0.34);
+  }
+
+  /* Theme swatches — selected with data-theme on <body> */
+  body[data-theme="paper"] {
+    --bg-a: #FBF7F0; --bg-b: #EBE1D0;
+    --on-bg: #221C14; --on-bg-muted: rgba(34, 28, 20, 0.76);
+    --accent: #9A3412; --frame: rgba(34, 28, 20, 0.34);
+    --dot: rgba(34, 28, 20, 0.06); --glow: rgba(154, 52, 18, 0.10);
+    --title-shadow: none;   /* dark ink on cream reads fine without a halo */
+  }
+  body[data-theme="ocean"] {
+    --bg-a: #062A3D; --bg-b: #0B5E75;
+    --on-bg: #F0FDFF; --on-bg-muted: rgba(240, 253, 255, 0.82);
+    --accent: #FDBA74; --frame: rgba(240, 253, 255, 0.32);
+    --dot: rgba(255, 255, 255, 0.05); --glow: rgba(253, 186, 116, 0.16);
+  }
+  body[data-theme="forest"] {
+    --bg-a: #0C2A1E; --bg-b: #1B5E43;
+    --on-bg: #F2FFF8; --on-bg-muted: rgba(242, 255, 248, 0.82);
+    --accent: #FDE047; --frame: rgba(242, 255, 248, 0.32);
+    --dot: rgba(255, 255, 255, 0.05); --glow: rgba(253, 224, 71, 0.14);
+  }
+  body[data-theme="royal"] {
+    --bg-a: #1E1B4B; --bg-b: #6D28D9;
+    --on-bg: #FAF5FF; --on-bg-muted: rgba(250, 245, 255, 0.82);
+    --accent: #FDE68A; --frame: rgba(250, 245, 255, 0.32);
+    --dot: rgba(255, 255, 255, 0.055); --glow: rgba(253, 230, 138, 0.14);
+  }
+  body[data-theme="sunset"] {
+    --bg-a: #4A044E; --bg-b: #BE123C;
+    --on-bg: #FFF1F5; --on-bg-muted: rgba(255, 241, 245, 0.82);
+    --accent: #FCD34D; --frame: rgba(255, 241, 245, 0.32);
+    --dot: rgba(255, 255, 255, 0.055); --glow: rgba(252, 211, 77, 0.14);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+
+  body {
+    position: relative;
+    font-family: var(--font);
+    color: var(--on-bg);
+    background: linear-gradient(155deg, var(--bg-a) 0%, var(--bg-b) 100%);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Soft glow behind the emoji + fine dot texture */
+  body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(58% 34% at 50% 50%, var(--glow), transparent 72%),
+      radial-gradient(var(--dot) 1.1px, transparent 1.2px);
+    background-size: auto, 36px 36px;
+    pointer-events: none;
+  }
+
+  /* Hairline frame — off by default (the reference cover is clean), turned
+     on with ?frame=1 / --frame. 2px holds up at A4 @300 DPI. */
+  .frame {
+    display: none;
+    position: absolute;
+    inset: 3%;
+    border: 2px solid var(--frame);
+    pointer-events: none;
+  }
+  body.frame-on .frame { display: block; }
+
+  .cover {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: center;
+    /* Matches the reference cover: text block starts ~18% down, credits end
+       ~10% above the trim, side margins ~10% (padding % resolves on width) */
+    padding: 25.5% 10% 13%;
+  }
+
+  .head, .foot { position: relative; z-index: 1; flex: 0 0 auto; }
+
+  /* Optional lead-in line above the title (series name / setup phrase) */
+  .kicker {
+    margin-bottom: 0.9em;
+    font-size: clamp(18px, 3.8vw, 94px);
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--on-bg-muted);
+    text-shadow: var(--title-shadow);
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  /* Title: up to 2 lines, then auto-shrinks */
+  .title {
+    font-size: clamp(46px, 9.2vw, 228px);   /* 228px ≈ 9.2vw at A4 @300dpi */
+    font-weight: 800;
+    line-height: 1.16;
+    letter-spacing: -0.015em;
+    text-shadow: var(--title-shadow);
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  /* Subtitle: up to 2 lines, optically narrower than the title */
+  .subtitle {
+    max-width: 86%;
+    margin: 0.6em auto 0;
+    font-size: clamp(22px, 4.6vw, 114px);
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--on-bg-muted);
+    text-shadow: var(--title-shadow);
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  /* Emoji: parked in the open middle band between the text block and the
+     footer (the JS offsets this wrap), behind the text so copy always wins */
+  .emoji-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .emoji {
+    font-family: var(--emoji-font);
+    font-size: max(234px, min(36vw, 27vh));   /* dominant, like the reference art */
+    line-height: 1.1;
+    filter: drop-shadow(0 0.06em 0.13em rgba(0, 0, 0, 0.38));
+  }
+
+  /* Footer: author (left) + publisher (right) on one baseline */
+  .credits {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 5%;
+  }
+
+  .author {
+    text-align: left;
+    font-size: clamp(24px, 3vw, 74px);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--on-bg);
+    text-shadow: var(--title-shadow);
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .publisher {
+    text-align: right;
+    margin-left: auto;   /* stays bottom-right even when the author is absent */
+    font-size: clamp(24px, 3vw, 74px);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--on-bg);
+    text-shadow: var(--title-shadow);
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .empty { display: none !important; }
+
+  /* QA-only marker: the band midpoint the emoji is aimed at (?debug=1) */
+  .band-mid {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #FF00FF;
+    z-index: 5;
+    display: none;
+    pointer-events: none;
+  }
+  body.debug-on .band-mid { display: block; }
+</style>
+</head>
+<body data-theme="ink">
+  <div class="frame" aria-hidden="true"></div>
+
+  <div class="cover">
+    <header class="head">
+      <p class="kicker" id="kicker"></p>
+      <h1 class="title" id="title"></h1>
+      <p class="subtitle" id="subtitle"></p>
+    </header>
+
+    <div class="emoji-wrap" id="emojiWrap">
+      <span class="emoji" id="emoji">📖</span>
+    </div>
+
+    <div class="band-mid" id="bandMid" aria-hidden="true"></div>
+
+    <footer class="foot" id="foot">
+      <div class="credits">
+        <p class="author" id="author"></p>
+        <p class="publisher" id="publisher"></p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+
+      function put(id, value) {
+        var el = document.getElementById(id);
+        if (value) el.textContent = value;
+        else el.classList.add("empty");
+        return el;
+      }
+
+      put("kicker", params.get("kicker") || "");
+      put("title", params.get("title") || "");
+      put("subtitle", params.get("subtitle") || "");
+      put("author", params.get("author") || "");
+      put("publisher", params.get("publisher") || "สำนักพิมพ์ก๊อปวาง");
+
+      /* Opt-in extras: ?frame=1 draws the trim hairline, ?debug=1 marks the
+         band midpoint the emoji is aimed at */
+      if (params.get("frame") === "1") document.body.classList.add("frame-on");
+      if (params.get("debug") === "1") document.body.classList.add("debug-on");
+
+      var emojiEl = put("emoji", params.get("emoji") || "🚀");
+
+      /* Optional accent override, e.g. --accent FBBF24 */
+      var accent = (params.get("accent") || "").trim().replace(/^#/, "");
+      if (/^[0-9a-fA-F]{6}$/.test(accent)) {
+        document.documentElement.style.setProperty("--accent", "#" + accent);
+      }
+
+      var theme = params.get("theme");
+      if (theme) document.body.setAttribute("data-theme", theme);
+
+      /* Hide the whole footer band only when neither line has content */
+      var authorEmpty = document.getElementById("author").classList.contains("empty");
+      var pubEmpty = document.getElementById("publisher").classList.contains("empty");
+      if (authorEmpty && pubEmpty) {
+        document.getElementById("foot").classList.add("empty");
+      }
+
+      /* Measured line count. round() rather than ceil(): Thai glyphs overflow
+         their line box by a few px, which makes ceil() report 3 lines for a
+         block that really renders 2. */
+      function lineCount(el) {
+        var lh = parseFloat(getComputedStyle(el).lineHeight);
+        if (!lh) return 1;
+        return Math.max(1, Math.round(el.scrollHeight / lh));
+      }
+
+      /* Step the font size down 5% at a time until the block fits maxLines */
+      function shrinkTo(el, maxLines, minSize) {
+        var size = parseFloat(getComputedStyle(el).fontSize);
+        var guard = 80;
+        while (guard-- > 0 && size > minSize && lineCount(el) > maxLines) {
+          size = Math.max(minSize, size - Math.max(1, size * 0.05));
+          el.style.fontSize = size + "px";
+        }
+        return lineCount(el);
+      }
+
+      /* Shrink a text block until it renders within maxLines lines (or until
+         it hits minSize). The line count is measured, not estimated, so a long
+         Thai title really does stop at 2 lines. For blocks allowed more than
+         one line, a single line is preferred while it stays at >=72% of the
+         designed size — only then does the block use its full line budget. */
+      function fitLines(el, maxLines, minSize) {
+        if (el.classList.contains("empty")) return;
+        /* Start from the CSS base size every pass — otherwise a shrink done
+           against fallback fonts (before document.fonts.ready) sticks forever */
+        el.style.fontSize = "";
+        if (maxLines > 1) {
+          var floor = Math.max(minSize,
+                               parseFloat(getComputedStyle(el).fontSize) * 0.72);
+          if (shrinkTo(el, 1, floor) <= 1) return;
+          el.style.fontSize = "";
+        }
+        shrinkTo(el, maxLines, minSize);
+      }
+
+      /* Shrink the emoji if the open band is too short for it — it keeps the
+         band's midpoint as its center, just smaller */
+      function fitEmoji() {
+        if (!emojiEl || emojiEl.classList.contains("empty")) return;
+        var head = document.querySelector(".head");
+        var foot = document.getElementById("foot");
+        var cover = document.querySelector(".cover");
+        var top = head.offsetTop + head.offsetHeight;
+        var bottom = foot.classList.contains("empty")
+          ? cover.clientHeight
+          : foot.offsetTop;
+        var avail = bottom - top;
+        if (avail <= 0) return;
+        var size = parseFloat(getComputedStyle(emojiEl).fontSize);
+        var guard = 40;
+        while (emojiEl.offsetHeight > avail && guard-- > 0 && size > 40) {
+          size = Math.max(40, size * 0.94);
+          emojiEl.style.fontSize = size + "px";
+        }
+      }
+
+      /* Nudge the emoji so its *ink* (not its line box) lands on the cover's
+         center — color-emoji fonts sit low in the line box otherwise. */
+      function centerEmojiInk() {
+        if (!emojiEl || emojiEl.classList.contains("empty")) return;
+        emojiEl.style.transform = "";
+        var cs = getComputedStyle(emojiEl);
+        var fs = parseFloat(cs.fontSize);
+        if (!fs || !emojiEl.offsetHeight) return;
+        var ctx = document.createElement("canvas").getContext("2d",
+                                                             { willReadFrequently: true });
+        if (!ctx) return;
+        try {
+          ctx.font = fs + "px " + cs.fontFamily;
+          var m = ctx.measureText(emojiEl.textContent);
+          var inkUp = m.actualBoundingBoxAscent;
+          var inkDown = m.actualBoundingBoxDescent;
+          var fontUp = m.fontBoundingBoxAscent;
+          var fontDown = m.fontBoundingBoxDescent;
+          if (!(inkUp > 0) || !(fontUp > 0)) return;
+          var lineH = parseFloat(cs.lineHeight) || fs * 1.1;
+          var baseline = (lineH - (fontUp + fontDown)) / 2 + fontUp;
+          var inkCenter = baseline + (inkDown - inkUp) / 2;
+          var delta = emojiEl.offsetHeight / 2 - inkCenter;
+          if (Math.abs(delta) > 1) {
+            emojiEl.style.transform = "translateY(" + delta.toFixed(1) + "px)";
+          }
+        } catch (e) {
+          /* metrics unavailable — leave the emoji where the font put it */
+        }
+      }
+
+      /* The open band the emoji lives in: bottom of the text block → top of
+         the footer (or the trim, when the footer is hidden). */
+      function band() {
+        var head = document.querySelector(".head");
+        var foot = document.getElementById("foot");
+        var cover = document.querySelector(".cover");
+        var top = head.offsetTop + head.offsetHeight;
+        var bottom = foot.classList.contains("empty")
+          ? cover.clientHeight
+          : foot.offsetTop;
+        return { top: top, bottom: bottom, mid: (top + bottom) / 2 };
+      }
+
+      /* Park the emoji at the reference cover's art centre (~64.7% down),
+         clamped so it never leaves the free band between the text block and
+         the footer. The wrap is flex-centered, so one translateY on the wrap
+         moves the glyph; the ink correction from centerEmojiInk() still
+         applies inside it. */
+      function placeEmoji() {
+        var wrap = document.getElementById("emojiWrap");
+        var marker = document.getElementById("bandMid");
+        if (!wrap) return;
+        wrap.style.transform = "";
+        var b = band();
+        window.__bandMid = b.mid;
+        if (!emojiEl || emojiEl.classList.contains("empty")) {
+          if (marker) marker.style.top = b.mid + "px";
+          return;
+        }
+        var h = emojiEl.offsetHeight;
+        var target = 0.647 * wrap.offsetHeight;      /* reference art centre */
+        target = Math.min(Math.max(target, b.top + h / 2), b.bottom - h / 2);
+        window.__emojiY = target;
+        if (marker) marker.style.top = target + "px";
+        var dy = target - wrap.offsetHeight / 2;
+        if (Math.abs(dy) > 1) {
+          wrap.style.transform = "translateY(" + dy.toFixed(1) + "px)";
+        }
+      }
+
+      function layout() {
+        fitLines(document.getElementById("kicker"), 1, 18);
+        fitLines(document.getElementById("title"), 2, 30);
+        fitLines(document.getElementById("subtitle"), 2, 20);
+        fitLines(document.getElementById("author"), 1, 18);
+        fitLines(document.getElementById("publisher"), 1, 18);
+        fitEmoji();
+        placeEmoji();
+        centerEmojiInk();
+      }
+
+      layout();
+      window.addEventListener("resize", layout);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(layout);
+      }
+    })();
+  </script>
+</body>
+</html>

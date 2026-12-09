@@ -10,6 +10,7 @@ A collection of AI agent skills for the [Skills CLI](https://skills.sh/) ecosyst
 | [bisac-categorizer](bisac-categorizer/) | Recommend BISAC subject codes so a book is correctly shelved on Google Play Books | Markdown |
 | [blockframe-video](blockframe-video/) | Produce vertical BlockFrame knowledge shorts with HyperFrames (brief → storyboard → render) | Node.js |
 | [blog-search](blog-search/) | Search and retrieve blog posts from blog.redlinesoft.net | Python |
+| [book-cover-image](book-cover-image/) | Render A4-portrait book covers (kicker, title, subtitle, emoji illustration, author, publisher) with Playwright, laid out to a reference cover | Python |
 | [book-mockup](book-mockup/) | Generate 3D book mockup images from a flat cover via Google Gemini | Python |
 | [book-mockup-generator](book-mockup-generator/) | Craft prompts for photorealistic 1:1 paperback mockups on a wooden table without cropping or resizing the cover | Markdown |
 | [book-promo-image-post](book-promo-image-post/) | Render 1080×1080 Facebook book-promo images (NEW RELEASE / E-book available) with Playwright | Python |
@@ -48,6 +49,11 @@ skills/
 │   └── scripts/                # fetch-fonts.mjs, loop-bgm.mjs
 ├── blog-search/
 │   └── scripts/fetch_llm_index.py
+├── book-cover-image/
+│   ├── scripts/render_cover.py
+│   ├── scripts/check_centering.py
+│   ├── templates/cover.html
+│   └── sample.png
 ├── book-mockup/
 │   └── scripts/generate_mockup.py
 ├── book-mockup-generator/
@@ -108,7 +114,7 @@ skills/
 
 - **Search & Retrieval** — arxiv-search, blog-search, search-blog-post, book-sales-api, find-skills
 - **Content Creation** — create-blog-post, create-slide, book-mockup, book-mockup-generator, technical-book-writer, mermaid-figures, blockframe-video, render-cover-image, facebook-post-image, youtube-thumbnail, youtube-cover-video
-- **Book Publishing (Google Play Books)** — book-promo-writer, book-promo-image-post, bisac-categorizer, play-books-pricing
+- **Book Publishing (Google Play Books)** — book-cover-image, book-promo-writer, book-promo-image-post, bisac-categorizer, play-books-pricing
 - **Reference Documentation** — claude-code-docs, mintlify, technical-book-writer
 - **Utilities** — calculator, roll-dice, quick-chart
 - **Scaffolding & Templates** — uikits
@@ -175,7 +181,7 @@ Skills installed via the Skills CLI are automatically listed on [skills.sh](http
 
 - **Python** — Used by most scripts. Standard library only for most skills.
 - **Node.js** — Required by create-slide, uikits, blockframe-video, mermaid-figures, play-books-pricing, render-cover-image, and search-blog-post.
-- **Playwright** — render-cover-image renders covers with headless Chromium (one-time `npx playwright install chromium`); book-promo-image-post, facebook-post-image, youtube-thumbnail and youtube-cover-video render HTML templates via Python Playwright (`pip install playwright && playwright install chromium`).
+- **Playwright** — render-cover-image renders covers with headless Chromium (one-time `npx playwright install chromium`); book-cover-image, book-promo-image-post, facebook-post-image, youtube-thumbnail and youtube-cover-video render HTML templates via Python Playwright (`pip install playwright && playwright install chromium`).
 - **HyperFrames CLI** — blockframe-video renders through `npx hyperframes`.
 - **mermaid-cli** — mermaid-figures requires a global install of `@mermaid-js/mermaid-cli`.
 - Some skills require API keys:
