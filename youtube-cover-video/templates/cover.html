@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<title>YouTube cover video</title>
+<style>
+  :root {
+    /* Design system — YouTube-ish: red accent on a deep slate ground */
+    --accent: #FF0033;
+    --accent-2: #2F6BFF;
+    --dur: 6s;
+    --bg-0: #0A0D12;
+    --bg-1: #182231;
+    --fg: #FFFFFF;
+    --fg-muted: rgba(255, 255, 255, 0.72);
+    --line: rgba(255, 255, 255, 0.13);
+    --shade: rgba(0, 0, 0, 0.55);
+    --font: "Google Sans", "Product Sans", "Noto Sans Thai", "Noto Sans", "Segoe UI", system-ui, sans-serif;
+  }
+
+  html.light {
+    --bg-0: #EEF1F6;
+    --bg-1: #FFFFFF;
+    --fg: #0A0D12;
+    --fg-muted: rgba(10, 13, 18, 0.66);
+    --line: rgba(10, 13, 18, 0.12);
+    --shade: rgba(255, 255, 255, 0.55);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg-0);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .stage { position: absolute; inset: 0; overflow: hidden; }
+
+  /* ---------------- background ---------------- */
+  .bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(125% 95% at 15% 20%, var(--bg-1) 0%, var(--bg-0) 62%);
+  }
+
+  .glow { position: absolute; border-radius: 50%; filter: blur(90px); }
+
+  .g1 {
+    width: 54vw; height: 54vw; left: -14vw; top: -20vw;
+    background: var(--accent); opacity: 0.28;
+    animation: drift-a calc(var(--dur) * 3) ease-in-out infinite alternate;
+  }
+
+  .g2 {
+    width: 46vw; height: 46vw; right: -12vw; bottom: -18vw;
+    background: var(--accent-2); opacity: 0.22;
+    animation: drift-b calc(var(--dur) * 3.5) ease-in-out infinite alternate;
+  }
+
+  .dots {
+    position: absolute; inset: -6%;
+    background-image: radial-gradient(var(--line) 1.6px, transparent 1.6px);
+    background-size: 4vw 4vw;
+    opacity: 0.6;
+    animation: pan calc(var(--dur) * 4) linear infinite;
+  }
+
+  .vignette {
+    position: absolute; inset: 0;
+    background: radial-gradient(115% 115% at 50% 48%, transparent 42%, var(--shade) 100%);
+  }
+
+  /* ---------------- decoration ---------------- */
+  .wm {
+    position: absolute; right: 5.5%; top: 50%;
+    width: 23vw; transform: translateY(-50%);
+    color: var(--accent); opacity: 0;
+  }
+  .wm svg { width: 100%; height: auto; display: block; fill: currentColor; }
+
+  .corner {
+    position: absolute; width: 6.5vw; height: 6.5vw;
+    border: 5px solid var(--accent); opacity: 0;
+  }
+  .corner.tl { left: 3.6%; top: 6%; border-right: 0; border-bottom: 0; transform-origin: top left; }
+  .corner.br { right: 3.6%; bottom: 8.5%; border-left: 0; border-top: 0; transform-origin: bottom right; }
+
+  /* ---------------- content ---------------- */
+  .content {
+    position: absolute; left: 7%; top: 47%;
+    transform: translateY(-50%); width: 70%;
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 0.6em;
+    background: var(--accent); color: #FFFFFF;
+    font-size: 1.4vw; font-weight: 700; letter-spacing: 0.16em;
+    padding: 0.6em 1.25em; border-radius: 999px;
+    text-transform: uppercase; opacity: 0;
+  }
+  .badge .dot { width: 0.5em; height: 0.5em; border-radius: 50%; background: currentColor; }
+
+  .title {
+    font-size: 5.3vw; font-weight: 800; line-height: 1.18;
+    letter-spacing: -0.01em; margin-top: 0.4em;
+  }
+  .line {
+    display: block; overflow: hidden;
+    padding: 0.16em 0 0.22em; margin: -0.16em 0 -0.22em;
+  }
+  .inner { display: block; transform: translateY(140%); }
+  .hl { font-style: normal; color: var(--accent); }
+
+  .rule {
+    width: 15vw; max-width: 340px; height: 0.5vw; min-height: 6px;
+    border-radius: 999px; background: var(--accent);
+    margin: 0.75em 0 0.55em;
+    transform: scaleX(0); transform-origin: left center;
+  }
+
+  .subtitle {
+    font-size: 2.3vw; line-height: 1.5; font-weight: 400;
+    color: var(--fg-muted); max-width: 62ch; opacity: 0;
+  }
+
+  .brand {
+    position: absolute; left: 7%; bottom: 7.5%;
+    display: flex; align-items: center; gap: 0.75vw; opacity: 0;
+  }
+  .brand .play {
+    width: 3.6vw; height: 2.5vw; min-width: 46px; min-height: 32px;
+    background: var(--accent); border-radius: 0.55vw;
+    display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  }
+  .brand .play svg { width: 44%; height: auto; fill: #FFFFFF; }
+  .brand .name { font-size: 1.85vw; font-weight: 600; white-space: nowrap; }
+
+  .progress {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    height: 0.65vw; min-height: 8px; background: var(--line);
+  }
+  .progress .bar {
+    height: 100%; width: 100%; background: var(--accent);
+    transform: scaleX(0); transform-origin: left center;
+  }
+
+  /* ---------------- keyframes ---------------- */
+  @keyframes drift-a {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to   { transform: translate3d(6vw, 4vw, 0) scale(1.12); }
+  }
+  @keyframes drift-b {
+    from { transform: translate3d(0, 0, 0) scale(1.06); }
+    to   { transform: translate3d(-5vw, -3vw, 0) scale(1); }
+  }
+  @keyframes pan {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(-4vw, -4vw, 0); }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.82) translateY(0.5em); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes wipe {
+    from { clip-path: inset(0 -8% 100% -8%); }
+    to   { clip-path: inset(0 -8% -35% -8%); }
+  }
+  @keyframes rise {
+    from { transform: translateY(140%); }
+    to   { transform: translateY(0); }
+  }
+  @keyframes grow-x {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(1.1em); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes fade-left {
+    from { opacity: 0; transform: translateX(-1.4em); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes corner-in {
+    from { opacity: 0; transform: scale(0.4); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  @keyframes wm-in {
+    from { opacity: 0; transform: translateY(-50%) scale(0.92); }
+    to   { opacity: 0.1; transform: translateY(-50%) scale(1); }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="bg">
+      <div class="glow g1"></div>
+      <div class="glow g2"></div>
+      <div class="dots"></div>
+      <div class="vignette"></div>
+    </div>
+
+    <div class="wm" aria-hidden="true">
+      <svg viewBox="0 0 100 72">
+        <path d="M14 8 L88 36 L14 64 Z" stroke="currentColor" stroke-width="5"
+              stroke-linejoin="round" fill="currentColor" />
+      </svg>
+    </div>
+
+    <div class="corner tl"></div>
+    <div class="corner br"></div>
+
+    <div class="content">
+      <div class="badge" id="badge">
+        <span class="dot"></span><span id="badge-text"></span>
+      </div>
+      <h1 class="title" id="title"></h1>
+      <div class="rule" id="rule"></div>
+      <p class="subtitle" id="subtitle"></p>
+    </div>
+
+    <div class="brand" id="brand">
+      <span class="play">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+      </span>
+      <span class="name" id="channel"></span>
+    </div>
+
+    <div class="progress"><div class="bar" id="bar"></div></div>
+  </div>
+  <script>
+    var root = document.documentElement;
+    var q = new URLSearchParams(location.search);
+
+    function num(key, fallback) {
+      var v = parseFloat(q.get(key));
+      return isFinite(v) && v > 0 ? v : fallback;
+    }
+
+    var dur = num("dur", 6);
+    var lead = (function () {
+      var v = parseFloat(q.get("lead"));
+      return isFinite(v) && v >= 0 ? v : 0.4;
+    })();
+    var instant = q.get("instant") === "1";
+    var theme = q.get("theme") === "light" ? "light" : "dark";
+    var accent = (function () {
+      var v = (q.get("accent") || "").replace(/^#/, "");
+      if (/^[0-9a-fA-F]{6}$/.test(v)) return "#" + v;
+      if (/^[0-9a-fA-F]{3}$/.test(v)) {
+        return "#" + v[0] + v[0] + v[1] + v[1] + v[2] + v[2];
+      }
+      return "#FF0033";
+    })();
+
+    root.classList.toggle("light", theme === "light");
+    root.style.setProperty("--accent", accent);
+    root.style.setProperty("--dur", dur + "s");
+
+    var lineEls = [];
+    var innerEls = [];
+    var lineCount = 0;
+
+    window.__cover = {
+      ready: false,
+      go: false,
+      dur: dur,
+      lead: lead,
+      seek: function (t) {
+        var ms = Math.max(0, t) * 1000;
+        document.getAnimations().forEach(function (a) {
+          try { a.pause(); a.currentTime = ms; } catch (e) {}
+        });
+      }
+    };
+
+    function setText(id, value) {
+      var el = document.getElementById(id);
+      el.textContent = value || "";
+      return el;
+    }
+
+    function wrapTitle(text, box) {
+      var cs = getComputedStyle(box);
+      var base = parseFloat(cs.fontSize);
+      var family = cs.fontFamily;
+      var weight = cs.fontWeight;
+      var max = box.clientWidth;
+      var ctx = document.createElement("canvas").getContext("2d");
+      var size = base;
+      var words = text.split(/\s+/).filter(Boolean);
+      var lines = [];
+      for (var attempt = 0; attempt < 10; attempt++) {
+        ctx.font = weight + " " + size + "px " + family;
+        lines = [];
+        var cur = "";
+        for (var i = 0; i < words.length; i++) {
+          var t = cur ? cur + " " + words[i] : words[i];
+          if (!cur || ctx.measureText(t).width <= max) cur = t;
+          else { lines.push(cur); cur = words[i]; }
+        }
+        if (cur) lines.push(cur);
+        if (lines.length <= 3 || size <= base * 0.6) break;
+        size = size * 0.9;
+      }
+      box.style.fontSize = size + "px";
+      return lines;
+    }
+
+    function buildTitle(raw) {
+      var box = document.getElementById("title");
+      box.textContent = "";
+      lineEls = [];
+      innerEls = [];
+      var text = (raw || "").trim();
+      if (!text) { lineCount = 0; return; }
+      var lines = text.indexOf("|") >= 0
+        ? text.split("|").map(function (s) { return s.trim(); }).filter(Boolean)
+        : wrapTitle(text, box);
+
+      lines.forEach(function (line) {
+        var lineEl = document.createElement("span");
+        lineEl.className = "line";
+        var inner = document.createElement("span");
+        inner.className = "inner";
+        line.split(/(\*\*[^*]+\*\*)/).forEach(function (part) {
+          if (part.length > 4 && part.slice(0, 2) === "**" && part.slice(-2) === "**") {
+            var em = document.createElement("em");
+            em.className = "hl";
+            em.textContent = part.slice(2, -2);
+            inner.appendChild(em);
+          } else if (part) {
+            inner.appendChild(document.createTextNode(part));
+          }
+        });
+        lineEl.appendChild(inner);
+        box.appendChild(lineEl);
+        lineEls.push(lineEl);
+        innerEls.push(inner);
+      });
+      lineCount = lines.length;
+    }
+
+    function anim(el, name, start, length, ease) {
+      if (!el) return;
+      el.style.animation = name + " " + length.toFixed(3) + "s " + ease + " " +
+        start.toFixed(3) + "s both";
+    }
+
+    function applyTimings() {
+      var step = lineCount <= 2 ? 0.09 : 0.075;
+      var rise = 0.18;
+      var ease = "cubic-bezier(0.2, 0.75, 0.2, 1)";
+      lineEls.forEach(function (lineEl, i) {
+        var start = (0.06 + step * i) * dur;
+        anim(lineEl, "wipe", start, rise * dur, ease);
+        anim(innerEls[i], "rise", start, rise * dur, ease);
+      });
+      var after = (0.06 + step * Math.max(0, lineCount - 1) + rise) * dur;
+      anim(document.getElementById("badge"), "pop", 0.03 * dur, 0.14 * dur,
+        "cubic-bezier(0.2, 0.85, 0.25, 1)");
+      anim(document.getElementById("rule"), "grow-x", after, 0.14 * dur,
+        "cubic-bezier(0.2, 0.8, 0.2, 1)");
+      anim(document.getElementById("subtitle"), "fade-up", after + 0.06 * dur, 0.15 * dur,
+        "cubic-bezier(0.2, 0.8, 0.2, 1)");
+      anim(document.getElementById("brand"), "fade-left", after + 0.13 * dur, 0.15 * dur,
+        "cubic-bezier(0.2, 0.8, 0.2, 1)");
+      anim(document.querySelector(".corner.tl"), "corner-in", 0.08 * dur, 0.22 * dur,
+        "cubic-bezier(0.2, 0.85, 0.25, 1)");
+      anim(document.querySelector(".corner.br"), "corner-in", 0.14 * dur, 0.22 * dur,
+        "cubic-bezier(0.2, 0.85, 0.25, 1)");
+      anim(document.querySelector(".wm"), "wm-in",
+        0.18 * dur, 0.4 * dur, "ease-out");
+      anim(document.getElementById("bar"), "grow-x", 0, dur, "linear");
+    }
+
+    var badgeText = (q.get("badge") || "").trim();
+    if (!badgeText) document.getElementById("badge").style.display = "none";
+    document.getElementById("badge-text").textContent = badgeText;
+
+    var subtitleText = (q.get("subtitle") || "").trim();
+    if (!subtitleText) document.getElementById("subtitle").style.display = "none";
+    document.getElementById("subtitle").textContent = subtitleText;
+
+    var channelText = (q.get("channel") || "").trim();
+    if (!channelText) document.getElementById("brand").style.display = "none";
+    document.getElementById("channel").textContent = channelText;
+
+    var started = false;
+    function start() {
+      if (started) return;
+      started = true;
+      buildTitle(q.get("title") || "");
+      window.__cover.ready = true;
+      function go() {
+        applyTimings();
+        window.__cover.go = true;
+      }
+      if (instant) go();
+      else setTimeout(go, lead * 1000);
+    }
+
+    Promise.resolve(document.fonts ? document.fonts.ready : null).then(start, start);
+    setTimeout(start, 4000);
+  </script>
+</body>
+</html>

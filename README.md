@@ -31,6 +31,8 @@ A collection of AI agent skills for the [Skills CLI](https://skills.sh/) ecosyst
 | [search-blog-post](search-blog-post/) | Search and retrieve blog posts from blog.redlinesoft.net with ranked results and raw Markdown sources | Node.js |
 | [technical-book-writer](technical-book-writer/) | Writing style guide for Thai-language technical books | Markdown |
 | [uikits](uikits/) | Browse and scaffold Flutter UI component templates | Node.js |
+| [youtube-cover-video](youtube-cover-video/) | Create animated YouTube cover videos (HTML/CSS → MP4/WebM) with Playwright, plus still thumbnails | Python |
+| [youtube-thumbnail](youtube-thumbnail/) | Generate YouTube thumbnail images — 16:9 and 9:16 vertical/Shorts — with Playwright | Python |
 
 ## Project Structure
 
@@ -88,16 +90,24 @@ skills/
 ├── search-blog-post/
 │   └── scripts/rank.mjs
 ├── technical-book-writer/
-└── uikits/
-    ├── README.md
-    ├── scripts/list_templates.cjs
-    └── scripts/get_template.cjs
+├── uikits/
+│   ├── README.md
+│   ├── scripts/list_templates.cjs
+│   └── scripts/get_template.cjs
+├── youtube-cover-video/
+│   ├── scripts/render_cover.py
+│   └── templates/cover.html
+└── youtube-thumbnail/
+    ├── scripts/render_thumbnail.py
+    ├── templates/thumbnail.html
+    ├── sample.png
+    └── sample-vertical.png
 ```
 
 ## Skill Categories
 
 - **Search & Retrieval** — arxiv-search, blog-search, search-blog-post, book-sales-api, find-skills
-- **Content Creation** — create-blog-post, create-slide, book-mockup, book-mockup-generator, technical-book-writer, mermaid-figures, blockframe-video, render-cover-image, facebook-post-image
+- **Content Creation** — create-blog-post, create-slide, book-mockup, book-mockup-generator, technical-book-writer, mermaid-figures, blockframe-video, render-cover-image, facebook-post-image, youtube-thumbnail, youtube-cover-video
 - **Book Publishing (Google Play Books)** — book-promo-writer, book-promo-image-post, bisac-categorizer, play-books-pricing
 - **Reference Documentation** — claude-code-docs, mintlify, technical-book-writer
 - **Utilities** — calculator, roll-dice, quick-chart
@@ -165,7 +175,7 @@ Skills installed via the Skills CLI are automatically listed on [skills.sh](http
 
 - **Python** — Used by most scripts. Standard library only for most skills.
 - **Node.js** — Required by create-slide, uikits, blockframe-video, mermaid-figures, play-books-pricing, render-cover-image, and search-blog-post.
-- **Playwright** — render-cover-image renders covers with headless Chromium (one-time `npx playwright install chromium`); book-promo-image-post and facebook-post-image render HTML templates via Python Playwright (`pip install playwright && playwright install chromium`).
+- **Playwright** — render-cover-image renders covers with headless Chromium (one-time `npx playwright install chromium`); book-promo-image-post, facebook-post-image, youtube-thumbnail and youtube-cover-video render HTML templates via Python Playwright (`pip install playwright && playwright install chromium`).
 - **HyperFrames CLI** — blockframe-video renders through `npx hyperframes`.
 - **mermaid-cli** — mermaid-figures requires a global install of `@mermaid-js/mermaid-cli`.
 - Some skills require API keys:

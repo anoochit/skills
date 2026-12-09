@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<title>YouTube thumbnail</title>
+<style>
+  :root {
+    /* Design system — YouTube-ish: red accent on a deep slate ground */
+    --accent: #FF0033;
+    --accent-2: #2F6BFF;
+    --bg-0: #0A0D12;
+    --bg-1: #182231;
+    --fg: #FFFFFF;
+    --fg-muted: rgba(255, 255, 255, 0.78);
+    --line: rgba(255, 255, 255, 0.14);
+    --shade: rgba(0, 0, 0, 0.55);
+    --stroke: #05070B;          /* title outline over photos — always dark */
+    --font: "Google Sans", "Product Sans", "Noto Sans Thai", "Noto Sans", "Segoe UI", system-ui, sans-serif;
+  }
+
+  html.light {
+    --bg-0: #EEF1F6;
+    --bg-1: #FFFFFF;
+    --fg: #0A0D12;
+    --fg-muted: rgba(10, 13, 18, 0.7);
+    --line: rgba(10, 13, 18, 0.12);
+    --shade: rgba(255, 255, 255, 0.55);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg-0);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .stage { position: absolute; inset: 0; overflow: hidden; }
+
+  /* ---------------- background ---------------- */
+  .bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(125% 95% at 15% 20%, var(--bg-1) 0%, var(--bg-0) 62%);
+  }
+
+  .glow { position: absolute; border-radius: 50%; filter: blur(90px); }
+
+  .g1 {
+    width: 54vw; height: 54vw; left: -14vw; top: -20vw;
+    background: var(--accent); opacity: 0.3;
+  }
+
+  .g2 {
+    width: 46vw; height: 46vw; right: -12vw; bottom: -18vw;
+    background: var(--accent-2); opacity: 0.24;
+  }
+
+  .dots {
+    position: absolute; inset: -6%;
+    background-image: radial-gradient(var(--line) 1.6px, transparent 1.6px);
+    background-size: 4vw 4vw;
+    opacity: 0.6;
+  }
+
+  .vignette {
+    position: absolute; inset: 0;
+    background: radial-gradient(115% 115% at 50% 48%, transparent 42%, var(--shade) 100%);
+  }
+
+  .stage[data-layout="photo"] .vignette,
+  .stage[data-layout="split"] .vignette { display: none; }
+
+  /* ---------------- photo ---------------- */
+  .photo {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: 50% 50%;
+    display: none;
+  }
+
+  .stage[data-layout="photo"] .photo,
+  .stage[data-layout="split"] .photo { display: block; }
+
+  /* split: photo owns the right side, cut on a diagonal with an accent edge */
+  .stage[data-layout="split"] .photo {
+    left: 52%; top: 0; width: 48%; height: 100%;
+    clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .cut {
+    position: absolute; top: 0; bottom: 0; left: 50%; right: 0;
+    background: var(--accent);
+    clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%);
+    display: none;
+  }
+  .stage[data-layout="split"] .cut { display: block; }
+
+  /* full-bleed photo: scrim keeps the left-hand text legible */
+  .scrim { position: absolute; inset: 0; display: none; }
+  .stage[data-layout="photo"] .scrim {
+    display: block;
+    background:
+      linear-gradient(0deg, rgba(3, 5, 9, 0.6) 0%, rgba(3, 5, 9, 0) 32%),
+      linear-gradient(100deg, rgba(3, 5, 9, 0.94) 0%, rgba(3, 5, 9, 0.84) 34%,
+                      rgba(3, 5, 9, 0.34) 62%, rgba(3, 5, 9, 0.55) 100%);
+  }
+
+  /* ---------------- decoration ---------------- */
+  .wm {
+    position: absolute; right: 6%; top: 50%;
+    width: 21vw; transform: translateY(-50%);
+    color: var(--accent); opacity: 0.12; display: none;
+  }
+  .stage[data-layout="text"][data-emoji="0"] .wm { display: block; }
+  .wm svg { width: 100%; height: auto; display: block; fill: currentColor; }
+
+  .corner {
+    position: absolute; width: 5.6vw; height: 5.6vw;
+    border: 5px solid var(--accent); display: none;
+  }
+  .stage[data-layout="text"] .corner { display: block; }
+  .corner.tl { left: 3.4%; top: 6%; border-right: 0; border-bottom: 0; }
+  .corner.br { right: 3.4%; bottom: 6%; border-left: 0; border-top: 0; }
+
+  .emoji {
+    position: absolute; right: 5%; top: 50%;
+    transform: translateY(-50%) rotate(-7deg);
+    font-size: 24vw; line-height: 1; display: none;
+    filter: drop-shadow(0 1vw 2.4vw rgba(0, 0, 0, 0.55));
+    z-index: 3;
+  }
+  .stage[data-emoji="1"] .emoji { display: block; }
+  .stage[data-layout="split"][data-emoji="1"] .emoji { right: 6.5%; font-size: 19vw; }
+  .stage[data-layout="photo"][data-emoji="1"] .emoji { right: 6%; font-size: 21vw; }
+
+  /* ---------------- content ---------------- */
+  .content {
+    position: absolute; left: 7%; top: 50%;
+    transform: translateY(-50%); width: 66%;
+    z-index: 4;
+  }
+  .stage[data-layout="split"] .content { left: 5.5%; width: 44%; }
+  .stage[data-layout="photo"] .content { left: 6%; width: 60%; }
+  .stage[data-layout="text"][data-emoji="1"] .content { width: 56%; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 0.6em;
+    background: var(--accent); color: #FFFFFF;
+    font-size: 1.5vw; font-weight: 800; letter-spacing: 0.16em;
+    padding: 0.6em 1.3em; border-radius: 999px;
+    text-transform: uppercase;
+  }
+  .badge .dot { width: 0.5em; height: 0.5em; border-radius: 50%; background: currentColor; }
+
+  .title {
+    font-size: 6.6vw; font-weight: 900; line-height: 1.1;
+    letter-spacing: -0.02em; margin-top: 0.4em;
+    text-wrap: balance;
+  }
+  .stage[data-layout="split"] .title { font-size: 5.9vw; }
+  .stage[data-layout="photo"] .title { font-size: 6.3vw; }
+
+  /* outlined type reads on any photo */
+  .stage[data-layout="split"] .title,
+  .stage[data-layout="photo"] .title {
+    -webkit-text-stroke: 0.11em var(--stroke);
+    paint-order: stroke fill;
+    text-shadow: 0 0.07em 0.22em rgba(0, 0, 0, 0.5);
+  }
+
+  .line { display: block; }
+  .hl { font-style: normal; color: var(--accent); }
+
+  .rule {
+    width: 13vw; max-width: 300px; height: 0.55vw; min-height: 7px;
+    border-radius: 999px; background: var(--accent);
+    margin: 0.7em 0 0.55em;
+  }
+  .stage[data-layout="split"] .rule { width: 10vw; }
+
+  .subtitle {
+    font-size: 2.1vw; line-height: 1.45; font-weight: 500;
+    color: var(--fg-muted); max-width: 46ch;
+  }
+  .stage[data-layout="photo"] .subtitle { color: rgba(255, 255, 255, 0.86); }
+
+  /* ---------------- brand ---------------- */
+  .brand {
+    position: absolute; left: 6%; bottom: 6.5%;
+    display: flex; align-items: center; gap: 0.7vw;
+    z-index: 4;
+  }
+  .brand .play {
+    width: 3.5vw; height: 2.5vw; min-width: 44px; min-height: 31px;
+    background: var(--accent); border-radius: 0.5vw;
+    display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  }
+  .brand .play svg { width: 44%; height: auto; fill: #FFFFFF; }
+  .brand .name {
+    font-size: 1.9vw; font-weight: 700; white-space: nowrap;
+    text-shadow: 0 0.1em 0.5em rgba(0, 0, 0, 0.45);
+  }
+
+  /* ================= vertical (9:16 / Shorts) =================
+     Chosen from the render viewport (height > width => vertical), so
+     `--size 1080x1920` switches the composition automatically. */
+
+  /* the play watermark is a landscape right-side accent; it would collide */
+  .stage[data-orient="vertical"] .wm { display: none; }
+  .stage[data-orient="vertical"][data-layout="text"][data-emoji="0"] .wm { display: none; }
+
+  .stage[data-orient="vertical"] .content { left: 7%; width: 86%; }
+  .stage[data-orient="vertical"][data-layout="text"] .content { top: 54%; }
+  .stage[data-orient="vertical"][data-layout="text"][data-emoji="1"] .content { top: 61%; }
+  .stage[data-orient="vertical"][data-layout="split"] .content {
+    top: 74%; bottom: auto; transform: translateY(-50%);
+  }
+  .stage[data-orient="vertical"][data-layout="photo"] .content {
+    top: 73%; bottom: auto; transform: translateY(-50%);
+  }
+
+  .stage[data-orient="vertical"] .badge { font-size: 2.6vw; }
+  .stage[data-orient="vertical"] .title { font-size: 9.2vw; line-height: 1.14; }
+  .stage[data-orient="vertical"][data-layout="split"] .title { font-size: 8.6vw; }
+  .stage[data-orient="vertical"][data-layout="photo"] .title { font-size: 9vw; }
+  .stage[data-orient="vertical"] .rule { width: 22vw; height: 1vw; }
+  .stage[data-orient="vertical"] .subtitle { font-size: 3.4vw; }
+
+  .stage[data-orient="vertical"] .brand { left: 7%; bottom: 5%; gap: 1.4vw; }
+  .stage[data-orient="vertical"] .brand .play {
+    width: 6vw; height: 4.2vw; min-width: 0; min-height: 0; border-radius: 1vw;
+  }
+  .stage[data-orient="vertical"] .brand .name { font-size: 3.4vw; }
+
+  .stage[data-orient="vertical"] .corner { width: 9vw; height: 9vw; }
+  .stage[data-orient="vertical"] .corner.tl { border-left-width: 7px; border-top-width: 7px; }
+  .stage[data-orient="vertical"] .corner.br { border-right-width: 7px; border-bottom-width: 7px; }
+
+  .stage[data-orient="vertical"] .emoji {
+    left: 50%; right: auto; top: 15%;
+    transform: translate(-50%, -50%) rotate(-7deg);
+    font-size: 34vw;
+  }
+  .stage[data-orient="vertical"][data-layout="split"] .emoji { top: 17%; font-size: 26vw; }
+  .stage[data-orient="vertical"][data-layout="photo"] .emoji { top: 13%; font-size: 30vw; }
+
+  /* split: photo on top, cut on a shallow diagonal with an accent stripe */
+  .stage[data-orient="vertical"][data-layout="split"] .photo {
+    left: 0; top: 0; width: 100%; height: 48%;
+    clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%);
+  }
+  .stage[data-orient="vertical"][data-layout="split"] .cut {
+    left: 0; right: 0; top: 0; bottom: auto; height: 51%;
+    clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%);
+  }
+
+  /* photo: full-bleed with a bottom-up scrim so the low text block reads */
+  .stage[data-orient="vertical"][data-layout="photo"] .scrim {
+    background:
+      linear-gradient(0deg, rgba(3, 5, 9, 0.95) 0%, rgba(3, 5, 9, 0.88) 28%,
+                      rgba(3, 5, 9, 0.5) 50%, rgba(3, 5, 9, 0.12) 72%,
+                      rgba(3, 5, 9, 0.4) 100%);
+  }
+</style>
+</head>
+<body>
+  <div class="stage" id="stage" data-layout="text" data-emoji="0">
+    <div class="bg">
+      <div class="glow g1"></div>
+      <div class="glow g2"></div>
+      <div class="dots"></div>
+      <div class="vignette"></div>
+    </div>
+
+    <div class="cut"></div>
+    <img class="photo" id="photo" alt="" />
+    <div class="scrim"></div>
+
+    <div class="wm" aria-hidden="true">
+      <svg viewBox="0 0 100 72">
+        <path d="M14 8 L88 36 L14 64 Z" stroke="currentColor" stroke-width="5"
+              stroke-linejoin="round" fill="currentColor" />
+      </svg>
+    </div>
+
+    <div class="corner tl"></div>
+    <div class="corner br"></div>
+
+    <div class="emoji" id="emoji" aria-hidden="true"></div>
+
+    <div class="content">
+      <div class="badge" id="badge">
+        <span class="dot"></span><span id="badge-text"></span>
+      </div>
+      <h1 class="title" id="title"></h1>
+      <div class="rule" id="rule"></div>
+      <p class="subtitle" id="subtitle"></p>
+    </div>
+
+    <div class="brand" id="brand">
+      <span class="play">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+      </span>
+      <span class="name" id="channel"></span>
+    </div>
+  </div>
+  <script>
+    var q = new URLSearchParams(location.search);
+    var stage = document.getElementById("stage");
+
+    var layout = q.get("layout") || "text";
+    if (layout !== "split" && layout !== "photo") layout = "text";
+    stage.setAttribute("data-layout", layout);
+
+    /* 9:16 (Shorts) vs 16:9 — follows the render viewport, i.e. --size */
+    var vertical = window.innerHeight > window.innerWidth;
+    stage.setAttribute("data-orient", vertical ? "vertical" : "landscape");
+
+    var theme = q.get("theme") === "light" ? "light" : "dark";
+    var accent = (function () {
+      var v = (q.get("accent") || "").replace(/^#/, "");
+      if (/^[0-9a-fA-F]{6}$/.test(v)) return "#" + v;
+      if (/^[0-9a-fA-F]{3}$/.test(v)) {
+        return "#" + v[0] + v[0] + v[1] + v[1] + v[2] + v[2];
+      }
+      return "#FF0033";
+    })();
+
+    document.documentElement.classList.toggle("light", theme === "light");
+    document.documentElement.style.setProperty("--accent", accent);
+
+    window.__thumb = { ready: false };
+
+    function setText(id, value) {
+      document.getElementById(id).textContent = value || "";
+    }
+
+    /* --- wrap the title to at most 3 lines, shrinking the font if needed --- */
+    function wrapTitle(text, box) {
+      var cs = getComputedStyle(box);
+      var base = parseFloat(cs.fontSize);
+      var family = cs.fontFamily;
+      var weight = cs.fontWeight;
+      var max = box.clientWidth;
+      var ctx = document.createElement("canvas").getContext("2d");
+      var size = base;
+      var words = text.split(/\s+/).filter(Boolean);
+      var lines = [];
+      for (var attempt = 0; attempt < 10; attempt++) {
+        ctx.font = weight + " " + size + "px " + family;
+        lines = [];
+        var cur = "";
+        for (var i = 0; i < words.length; i++) {
+          var t = cur ? cur + " " + words[i] : words[i];
+          if (!cur || ctx.measureText(t).width <= max) cur = t;
+          else { lines.push(cur); cur = words[i]; }
+        }
+        if (cur) lines.push(cur);
+        if (lines.length <= 3 || size <= base * 0.55) break;
+        size = size * 0.9;
+      }
+      box.style.fontSize = size + "px";
+      return lines;
+    }
+
+    function buildTitle(raw) {
+      var box = document.getElementById("title");
+      box.textContent = "";
+      var text = (raw || "").trim();
+      if (!text) return;
+      var lines = text.indexOf("|") >= 0
+        ? text.split("|").map(function (s) { return s.trim(); }).filter(Boolean)
+        : wrapTitle(text, box);
+
+      lines.forEach(function (line) {
+        var lineEl = document.createElement("span");
+        lineEl.className = "line";
+        line.split(/(\*\*[^*]+\*\*)/).forEach(function (part) {
+          if (part.length > 4 && part.slice(0, 2) === "**" && part.slice(-2) === "**") {
+            var em = document.createElement("em");
+            em.className = "hl";
+            em.textContent = part.slice(2, -2);
+            lineEl.appendChild(em);
+          } else if (part) {
+            lineEl.appendChild(document.createTextNode(part));
+          }
+        });
+        box.appendChild(lineEl);
+      });
+    }
+
+    /* --- optional pieces --- */
+    var badgeText = (q.get("badge") || "").trim();
+    if (!badgeText) document.getElementById("badge").style.display = "none";
+    document.getElementById("badge-text").textContent = badgeText;
+
+    var subtitleText = (q.get("subtitle") || "").trim();
+    if (!subtitleText) document.getElementById("subtitle").style.display = "none";
+    document.getElementById("subtitle").textContent = subtitleText;
+
+    var channelText = (q.get("channel") || "").trim();
+    if (!channelText) document.getElementById("brand").style.display = "none";
+    document.getElementById("channel").textContent = channelText;
+
+    var emojiText = (q.get("emoji") || "").trim();
+    if (emojiText) {
+      stage.setAttribute("data-emoji", "1");
+      document.getElementById("emoji").textContent = emojiText;
+    }
+
+    var imageURI = (q.get("image") || "").trim();
+
+    function markReady() {
+      if (window.__thumb.ready) return;
+      buildTitle(q.get("title") || "");
+      window.__thumb.ready = true;
+    }
+
+    /* Wait for fonts, and for the photo to settle (or fail) before screenshotting. */
+    var waits = [];
+    waits.push(document.fonts ? document.fonts.ready : Promise.resolve());
+    if (imageURI) {
+      waits.push(new Promise(function (resolve) {
+        var img = document.getElementById("photo");
+        img.onload = resolve;
+        img.onerror = resolve;
+        img.src = imageURI;
+      }));
+    }
+    Promise.all(waits).then(markReady, markReady);
+    setTimeout(markReady, 6000);
+  </script>
+</body>
+</html>
