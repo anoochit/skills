@@ -1,6 +1,6 @@
 ---
 name: create-blog-post
-description: Creates an Astro blog post from a given topic or reference, generates content, fetches a cover image from a free stock source like Picsum (with a random-pool fallback when Picsum is unreachable), and sets up frontmatter.
+description: Creates an Astro blog post from a given topic or reference, generates content, fetches a cover image from a free stock source like Picsum (with a random-pool fallback when Picsum is unreachable), and sets up frontmatter. Use when asked to write, draft, or create a new blog post or article for an Astro site.
 ---
 
 # Create Blog Post Skill

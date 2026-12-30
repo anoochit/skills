@@ -1,8 +1,6 @@
 ---
 name: blockframe-video
 description: Make a vertical BlockFrame knowledge short in the current directory with HyperFrames — a brief becomes 3 key points, a 5-scene film, Thai or English narration, a storyboard that stops for approval, then build, check and render. Use for any short/reel/video that should look like the BlockFrame system in FRAME.md (4px black borders, hard shadows, pastel grounds, yellow CTA), especially Thai social clips.
-metadata:
-  opencode/slash: "true"
 ---
 
 # BlockFrame video

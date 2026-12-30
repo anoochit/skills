@@ -1,11 +1,6 @@
 ---
 name: bisac-categorizer
 description: Recommend BISAC subject codes (Book Industry Standards and Communications) for a book so it can be correctly shelved on Google Play Books and other distribution systems. Use when asked to choose หมวดหนังสือ / genres / subject codes, to fill section 3 of sale.md, or to review whether a book's genres match its content.
-version: "1.0.0"
-license: MIT
-compatibility: No runtime dependencies; reads toc.md and chapters/, verifies codes at bisg.org
-tags: [bisac, metadata, genres, google-play-books, categorization, ebook]
-triggers: ["sale.md", "BISAC", "หมวดหนังสือ", "genre", "subject code", "COM0"]
 ---
 
 # BISAC Categorizer

@@ -1,7 +1,6 @@
 ---
 name: wiki-curator
 description: Skill for maintaining, categorizing, and indexing project wiki documentation in markdown format. Use when creating new wiki articles, organizing category folders, or updating index files.
-tags: [wiki, documentation, indexing, curation]
 ---
 
 # Wiki Curator Skill Guidelines

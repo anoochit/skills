@@ -1,6 +1,6 @@
 ---
 name: calculator
-description: Perform calculations using Python
+description: Perform mathematical calculations using Python. Use when the user asks to compute, evaluate, or calculate arithmetic or math expressions.
 ---
 
 # ทักษะเครื่องคิดเลข
@@ -15,3 +15,4 @@ run_skill_script(
     script_name="calculate",
     args=["2 + 2"]
 )
+```

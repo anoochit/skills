@@ -1,13 +1,6 @@
 ---
 name: mermaid-figures
 description: Create and update the book's diagrams by keeping Mermaid source in separate .mmd files and rendering them to PNG images that are embedded in the chapters. Use when adding, editing, or auditing diagrams in chapters/.
-version: "1.0.0"
-license: MIT
-compatibility: Requires Node.js and a global install of mermaid-cli (@mermaid-js/mermaid-cli)
-tags: [documentation, mermaid, diagram, images, ebook]
-triggers: ["*.md", "images/*", "chapters/*"]
-references:
-  - references/mermaid-config.json
 ---
 
 # Mermaid Figures Skill

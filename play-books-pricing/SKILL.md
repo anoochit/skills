@@ -1,11 +1,6 @@
 ---
 name: play-books-pricing
 description: Set the USD list price of a book on Google Play Books when Google takes a 48% GP cut (publisher keeps 52%). Use when asked to ตั้งราคาขายหนังสือ, calculate retail price / net earnings in USD, build a price ladder, or fill section 4 of sale.md.
-version: "1.0.0"
-license: MIT
-compatibility: Requires Node.js for scripts/price.js; pricing rules verified against Google Play Books Partner Center docs (2026-10-26)
-tags: [pricing, google-play-books, usd, revenue-share, ebook, royalties]
-triggers: ["sale.md", "ราคาขาย", "list price", "GP 48%", "revenue split", "royalty"]
 ---
 
 # Play Books Pricing (USD, GP 48%)

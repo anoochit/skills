@@ -1,11 +1,6 @@
 ---
 name: book-promo-writer
 description: Write promotional copy for a book — the Google Play Books book description (คำโปรยนำ / back-cover copy) and social-network launch posts (Facebook, X, LinkedIn, Instagram). Use when asked to write or revise a book description, promo blurb, launch announcement, or to fill sections 1-2 of sale.md.
-version: "1.0.0"
-license: MIT
-compatibility: No runtime dependencies; reads toc.md, chapters/, epub.yaml, and writes sale.md
-tags: [marketing, copywriting, google-play-books, social-media, ebook, thai]
-triggers: ["sale.md", "คำโปรย", "book description", "promo", "social network", "blurb"]
 ---
 
 # Book Promo Writer

@@ -195,6 +195,10 @@ Skills installed via the Skills CLI are automatically listed on [skills.sh](http
   - `blockframe-video` requires `GEMINI_API_KEY` for Thai narration (Gemini TTS; Kokoro has no Thai)
   - `book-sales-api` requires network access to `192.168.1.36:8000`
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for release history.
+
 ## License
 
 [MIT](LICENSE) — Copyright (c) 2026 Anuchit Chalothorn
