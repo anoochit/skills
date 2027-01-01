@@ -43,7 +43,7 @@ node .agents/skills/render-cover-image/render-cover.mjs <slug>
 node .agents/skills/render-cover-image/render-cover.mjs <slug> \
   --title "Custom Cover Title" \
   --out public/images/post/<slug>.jpg \
-  --footer "RedLineSoft Blog  ·  AI Agents 2026"
+  --footer "RedLineSoft Blog  ·  AI Agents"
 ```
 
 Example output:

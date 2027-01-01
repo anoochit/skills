@@ -11,7 +11,7 @@
  * Options:
  *   --title  "<text>"   Override the cover title (default: read from frontmatter)
  *   --out    <path>     Override output path (default: public/images/post/<slug>.jpg)
- *   --footer "<text>"   Override footer text (default: RedLineSoft Blog · Flutter 2026)
+ *   --footer "<text>"   Override footer text (default: RedLineSoft Blog · Flutter)
  *
  * The title defaults to the blog post's frontmatter `title:` — NOT the slug.
  */
@@ -63,7 +63,7 @@ const html = `<!doctype html>
   html, body { width: 1200px; height: 630px; overflow: hidden; }
   body {
     position: relative;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family: "Google Sans", "Inter", "Helvetica Neue", sans-serif;
     background: linear-gradient(45deg,
       hsl(${hue}, 45%, ${14 + (hue % 8)}%) 0%,
       hsl(${(hue + 40) % 360}, 50%, ${26 + (hue % 10)}%) 55%,
@@ -71,14 +71,14 @@ const html = `<!doctype html>
   }
   .accent {
     position: absolute; left: 64px; top: 512px;
-    width: 420px; height: 10px; border-radius: 5px;
+    width: 420px; height: 4px; border-radius: 5px;
     background: linear-gradient(90deg,
       hsl(${(hue + 180) % 360}, 85%, 62%),
       hsl(${(hue + 240) % 360}, 85%, 72%));
-    box-shadow: 0 0 24px hsla(${(hue + 180) % 360}, 85%, 62%, .55);
+    box-shadow: 0 0 0px hsla(${(hue + 180) % 360}, 85%, 62%, .55);
   }
   .title {
-    position: absolute; left: 64px; top: 96px; width: 1040px;
+    position: absolute; left: 64px; top: 256px; width: 1040px;
     font-size: ${size}px; font-weight: 800; line-height: 1.16;
     color: #fff; letter-spacing: -0.5px; text-wrap: balance;
     text-shadow: 0 4px 30px rgba(0,0,0,.45);
